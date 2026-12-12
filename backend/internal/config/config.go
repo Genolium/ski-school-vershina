@@ -21,8 +21,9 @@ type Config struct {
 	DBName         string
 	DBUser         string
 	DBPassword     string
-	TelegramToken  string
-	TelegramChatID string
+	TelegramToken     string
+	TelegramChatID    string
+	TelegramAPIServer string
 }
 
 // ValidateConfig проверяет конфигурацию и возвращает ошибки валидации
@@ -84,6 +85,13 @@ func (c *Config) ValidateConfig() []error {
 		}
 		if c.DBPassword == "" && env == "production" {
 			errors = append(errors, fmt.Errorf("DB_PASSWORD must be set when DB_TYPE=postgres in production"))
+		}
+	}
+
+	// Валидация Telegram API Server (если указан)
+	if c.TelegramAPIServer != "" {
+		if !strings.HasPrefix(c.TelegramAPIServer, "http://") && !strings.HasPrefix(c.TelegramAPIServer, "https://") {
+			errors = append(errors, fmt.Errorf("TELEGRAM_API_SERVER must start with http:// or https://, got: %s", c.TelegramAPIServer))
 		}
 	}
 
@@ -154,8 +162,9 @@ func LoadConfig() *Config {
 		DBName:         os.Getenv("DB_NAME"),
 		DBUser:         os.Getenv("DB_USER"),
 		DBPassword:     os.Getenv("DB_PASSWORD"),
-		TelegramToken:  os.Getenv("TELEGRAM_BOT_TOKEN"),
-		TelegramChatID: os.Getenv("TELEGRAM_CHAT_ID"),
+		TelegramToken:     os.Getenv("TELEGRAM_BOT_TOKEN"),
+		TelegramChatID:    os.Getenv("TELEGRAM_CHAT_ID"),
+		TelegramAPIServer: strings.TrimRight(strings.TrimSpace(os.Getenv("TELEGRAM_API_SERVER")), "/"),
 	}
 
 	// Валидация конфигурации
