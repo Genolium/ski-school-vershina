@@ -21,17 +21,18 @@ import (
 
 var (
 	defaultTelegramAPIBase = "https://api.telegram.org"
-	telegramRetryDelay     = 1 * time.Second
+	telegramRetryDelay     = 500 * time.Millisecond
 
 	telegramHTTPClient = &http.Client{
-		Timeout: 15 * time.Second,
+		Timeout: 10 * time.Second,
 		Transport: &http.Transport{
 			Proxy: http.ProxyFromEnvironment,
 			DialContext: (&net.Dialer{
-				Timeout:   10 * time.Second,
+				Timeout:   5 * time.Second,
 				KeepAlive: 30 * time.Second,
 			}).DialContext,
-			TLSHandshakeTimeout: 10 * time.Second,
+			TLSHandshakeTimeout: 5 * time.Second,
+			DisableKeepAlives:   true,
 		},
 	}
 
@@ -149,7 +150,7 @@ func sendTelegramMessage(cfg *config.Config, message, contextLabel string) error
 	var lastErr error
 
 	for _, baseURL := range bases {
-		const maxAttemptsPerBase = 2
+		const maxAttemptsPerBase = 3
 		for attempt := 1; attempt <= maxAttemptsPerBase; attempt++ {
 			statusCode, tgResp, rawBody, err := postTelegramSendMessage(baseURL, cfg.TelegramToken, chatID, message)
 			if err != nil {
@@ -162,6 +163,7 @@ func sendTelegramMessage(cfg *config.Config, message, contextLabel string) error
 			}
 
 			if statusCode == http.StatusOK && (tgResp == nil || tgResp.OK || tgResp.ErrorCode == 0) {
+				log.Printf("Telegram %s sent successfully via %s", contextLabel, baseURL)
 				return nil
 			}
 

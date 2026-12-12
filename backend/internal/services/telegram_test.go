@@ -156,8 +156,8 @@ func TestSendTelegramMessage_FallbackToSecondaryBase(t *testing.T) {
 	if err := sendTelegramMessage(cfg, "hello", "notification"); err != nil {
 		t.Fatalf("expected fallback server to succeed, got %v", err)
 	}
-	if primaryCalls.Load() != 2 {
-		t.Fatalf("expected 2 primary attempts before fallback, got %d", primaryCalls.Load())
+	if primaryCalls.Load() != 3 {
+		t.Fatalf("expected 3 primary attempts before fallback, got %d", primaryCalls.Load())
 	}
 	if fallbackCalls.Load() != 1 {
 		t.Fatalf("expected 1 fallback attempt, got %d", fallbackCalls.Load())
